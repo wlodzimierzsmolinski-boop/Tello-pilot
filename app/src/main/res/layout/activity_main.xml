@@ -75,6 +75,20 @@
             android:layout_height="200dp"
             android:layout_gravity="bottom|end" />
 
+        <TextView
+            android:id="@+id/tvLog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="60dp"
+            android:background="@drawable/bg_pill"
+            android:fontFamily="monospace"
+            android:maxWidth="340dp"
+            android:padding="8dp"
+            android:text="RC: 0 0 0 0"
+            android:textColor="#E0FFE0"
+            android:textSize="11sp" />
+
         <Button
             android:id="@+id/btnEmergency"
             style="@style/Btn"

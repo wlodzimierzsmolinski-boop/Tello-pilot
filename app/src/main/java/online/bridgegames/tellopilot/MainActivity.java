@@ -51,7 +51,10 @@ public class MainActivity extends Activity implements TelloClient.Listener {
 
     private AspectTextureView video;
     private View waitPanel, controls;
-    private TextView tvWait, tvConn, tvBattery, tvHeight, tvTime, tvWifi, tvRec;
+    private TextView tvWait, tvConn, tvBattery, tvHeight, tvTime, tvWifi, tvRec, tvLog;
+    private final java.util.ArrayDeque<String> logLines = new java.util.ArrayDeque<>();
+    private String rcLine = "RC: 0 0 0 0";
+    private long lastRcUiMs;
     private Button btnRecord, btnSpeed;
     private JoystickView stickLeft, stickRight;
 
@@ -77,6 +80,8 @@ public class MainActivity extends Activity implements TelloClient.Listener {
         tvTime = findViewById(R.id.tvTime);
         tvWifi = findViewById(R.id.tvWifi);
         tvRec = findViewById(R.id.tvRec);
+        tvLog = findViewById(R.id.tvLog);
+        tvLog.setOnClickListener(v -> v.setAlpha(v.getAlpha() > 0.5f ? 0.15f : 1f));
         btnRecord = findViewById(R.id.btnRecord);
         btnSpeed = findViewById(R.id.btnSpeed);
         stickLeft = findViewById(R.id.stickLeft);
@@ -401,6 +406,33 @@ public class MainActivity extends Activity implements TelloClient.Listener {
                 toast("Dron: " + response);
             }
         });
+    }
+
+    @Override
+    public void onLog(String line) {
+        ui.post(() -> {
+            logLines.addLast(line);
+            while (logLines.size() > 5) logLines.removeFirst();
+            renderLog();
+        });
+    }
+
+    @Override
+    public void onRcSent(int roll, int pitch, int throttle, int yaw) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastRcUiMs < 200 && (roll | pitch | throttle | yaw) != 0) return;
+        lastRcUiMs = now;
+        final String line = "RC wysyłane: boki " + roll + "  przód " + pitch + "  góra " + throttle + "  obrót " + yaw;
+        ui.post(() -> {
+            rcLine = line;
+            renderLog();
+        });
+    }
+
+    private void renderLog() {
+        StringBuilder sb = new StringBuilder(rcLine);
+        for (String l : logLines) sb.append('\n').append(l);
+        tvLog.setText(sb);
     }
 
     // --------------------------------------------------------------- UI

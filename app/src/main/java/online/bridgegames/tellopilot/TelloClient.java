@@ -32,6 +32,8 @@ public class TelloClient {
         void onConnectionState(int state, String message);
         void onTelemetry(int batteryPct, int heightCm, int flightTimeSec, int tempC);
         void onDroneResponse(String command, String response);
+        void onLog(String line);
+        void onRcSent(int roll, int pitch, int throttle, int yaw);
     }
 
     public interface VideoSink {
@@ -55,6 +57,7 @@ public class TelloClient {
     private volatile long lastVideoMs;
     private volatile String lastCommand = "";
     private volatile int rcRoll, rcPitch, rcThrottle, rcYaw;
+    private volatile long rcPausedUntil;
 
     private Thread sessionThread;
     private volatile DatagramSocket cmdSocket, stateSocket, videoSocket;
@@ -108,6 +111,11 @@ public class TelloClient {
         if (!running) return;
         sender.execute(() -> {
             lastCommand = command;
+            // Na czas startu/lądowania wstrzymujemy strumień "rc", żeby nie zagłuszał komendy.
+            if (command.equals("takeoff") || command.equals("land")) {
+                rcPausedUntil = SystemClock.elapsedRealtime() + 7000;
+            }
+            listener.onLog("→ " + command);
             sendRaw(command);
         });
     }
@@ -123,6 +131,7 @@ public class TelloClient {
                 if (!handshake()) break;
                 lastStateMs = SystemClock.elapsedRealtime();
                 lastVideoMs = 0;
+                listener.onLog("← ok  (command) – tryb SDK włączony");
                 sendRaw("streamon");
                 listener.onConnectionState(STATE_CONNECTED, "Połączono");
                 controlLoop();
@@ -180,6 +189,8 @@ public class TelloClient {
                             handshakeLock.notifyAll();
                         }
                     } else if (sdkReady) {
+                        rcPausedUntil = 0; // dron skończył komendę – wracamy do joysticków
+                        listener.onLog("← " + resp + "  (" + lastCommand + ")");
                         listener.onDroneResponse(lastCommand, resp);
                     }
                 } catch (SocketTimeoutException ignored) {
@@ -245,10 +256,25 @@ public class TelloClient {
 
     private void controlLoop() {
         long lastStreamOn = SystemClock.elapsedRealtime();
+        long lastRcSent = 0;
+        String lastRc = "";
         while (running) {
-            sendRaw(String.format(Locale.US, "rc %d %d %d %d", rcRoll, rcPitch, rcThrottle, rcYaw));
             long now = SystemClock.elapsedRealtime();
+            if (now >= rcPausedUntil) {
+                int a = rcRoll, b = rcPitch, c = rcThrottle, d = rcYaw;
+                String rc = "rc " + a + " " + b + " " + c + " " + d;
+                boolean moving = (a | b | c | d) != 0;
+                // Ruch: 10 razy na sekundę. Bez ruchu: 2 razy na sekundę (podtrzymanie połączenia).
+                long interval = (moving || !rc.equals(lastRc)) ? 100 : 500;
+                if (now - lastRcSent >= interval) {
+                    sendRaw(rc);
+                    lastRcSent = now;
+                    lastRc = rc;
+                    listener.onRcSent(a, b, c, d);
+                }
+            }
             if (now - lastStateMs > 3000) {
+                listener.onLog("! brak telemetrii od 3 s – ponowne łączenie");
                 listener.onConnectionState(STATE_LOST, "Utracono połączenie z dronem – łączę ponownie…");
                 return;
             }
@@ -256,7 +282,7 @@ public class TelloClient {
                 sendRaw("streamon");
                 lastStreamOn = now;
             }
-            if (!sleep(50)) return;
+            if (!sleep(20)) return;
         }
     }
 
