@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <online.bridgegames.tellopilot.AspectTextureView
+        android:id="@+id/video"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center" />
+
+    <FrameLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="12dp">
+
+        <!-- Pasek telemetrii -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:background="@drawable/bg_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="6dp">
+
+            <TextView android:id="@+id/tvConn" style="@style/Stat" android:text="● Rozłączono" android:textColor="#BBBBBB" />
+            <TextView android:id="@+id/tvBattery" style="@style/Stat" android:text="Bateria –" />
+            <TextView android:id="@+id/tvHeight" style="@style/Stat" android:text="Wys. –" />
+            <TextView android:id="@+id/tvTime" style="@style/Stat" android:text="Lot –" />
+            <TextView android:id="@+id/tvWifi" style="@style/Stat" android:text="Wi‑Fi –" />
+            <TextView android:id="@+id/tvRec" style="@style/Stat" android:text="● REC" android:textColor="#FF4D4D" android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Start / lądowanie -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical">
+
+            <Button android:id="@+id/btnTakeoff" style="@style/Btn" android:background="@drawable/btn_green" android:text="▲ START" />
+            <Button android:id="@+id/btnLand" style="@style/Btn" android:text="▼ LĄDUJ" />
+        </LinearLayout>
+
+        <!-- Kamera / prędkość -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="4dp"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <Button android:id="@+id/btnPhoto" style="@style/Btn" android:text="◉ ZDJĘCIE" />
+            <Button android:id="@+id/btnRecord" style="@style/Btn" android:text="● NAGRYWAJ" />
+            <Button android:id="@+id/btnSpeed" style="@style/Btn" android:text="Prędkość 60%" />
+        </LinearLayout>
+
+        <online.bridgegames.tellopilot.JoystickView
+            android:id="@+id/stickLeft"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_gravity="bottom|start" />
+
+        <online.bridgegames.tellopilot.JoystickView
+            android:id="@+id/stickRight"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_gravity="bottom|end" />
+
+        <Button
+            android:id="@+id/btnEmergency"
+            style="@style/Btn"
+            android:layout_gravity="bottom|center_horizontal"
+            android:background="@drawable/btn_red"
+            android:text="STOP SILNIKÓW (przytrzymaj)" />
+    </FrameLayout>
+
+    <!-- Komunikaty o połączeniu -->
+    <LinearLayout
+        android:id="@+id/waitPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_pill"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/tvWait"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:maxWidth="380dp"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnWifi"
+            style="@style/Btn"
+            android:layout_marginTop="12dp"
+            android:text="Otwórz ustawienia Wi‑Fi" />
+    </LinearLayout>
+</FrameLayout>

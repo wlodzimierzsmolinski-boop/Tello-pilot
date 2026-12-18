@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'online.bridgegames.tellopilot'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'online.bridgegames.tellopilot'
+        minSdk 29
+        targetSdk 35
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+
+    signingConfigs {
+        // Klucz typu "debug" (hasło: android) trzymany w repo, żeby każda
+        // kolejna wersja APK instalowała się jako aktualizacja poprzedniej.
+        // Do publikacji w sklepie Google Play trzeba użyć prawdziwego klucza.
+        sideload {
+            storeFile file('tellopilot.keystore')
+            storePassword 'android'
+            keyAlias 'tellopilot'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.sideload
+        }
+        debug {
+            signingConfig signingConfigs.sideload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
